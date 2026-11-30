@@ -29,11 +29,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .75rem;margin:0;font-s
 </form>
 <p class="summary" id="count" role="status"></p>
 <div id="results" class="grid" aria-label="검색 결과"></div>
-<footer class="details"><p>자료 출처 · 제출된 특수학급 현황 엑셀의 ‘기관 현황’ 시트</p><p>자료 기준일 · <time datetime="2026-11-18">2026년 11월 18일</time></p></footer>
+<footer class="details"><p>자료 출처 · 노원·도봉 특수학급 현황 공동 관리</p><p id="sourceDate"></p><button id="reload" type="button">최신 정보 불러오기</button></footer>
 </main>
-<script id="records" type="application/json">[{"district": "도봉구", "level": "유치원", "name": "서울마들유치원", "address": "서울 도봉구 마들로 567 서울마들유치원", "phone": "02-992-1701", "classes": 1, "web": "https://www.mdkd.kg.kr:499/home/"}, {"district": "노원구", "level": "유치원", "name": "서울연지유치원", "address": "서울 노원구 월계로55길 16 사슴2단지아파트", "phone": "02-979-8293", "classes": 1, "web": "http://yeonji.ebikids.co.kr"}, {"district": "노원구", "level": "유치원", "name": "서울수락산유치원", "address": "서울 노원구 동일로245길 162", "phone": "02-6435-3355", "classes": 1, "web": "https://www.xn--pi2bm8ohjs7ae0nhe5w657b.kr/home/"}, {"district": "도봉구", "level": "유치원", "name": "서울방학유치원", "address": "서울 도봉구 도당로6길 14-11", "phone": "02-3494-1100", "classes": 1, "web": "http://www.서울방학.kr"}, {"district": "노원구", "level": "유치원", "name": "수락초등학교병설유치원", "address": "서울 노원구 동일로 1745 서울수락초등학교", "phone": "02-951-4146", "classes": 1, "web": "https://surak.sen.es.kr/"}, {"district": "노원구", "level": "유치원", "name": "신상계초등학교병설유치원", "address": "서울 노원구 상계로 267", "phone": "02-3392-0570", "classes": 1, "web": "http://sinsanggye.sen.es.kr"}, {"district": "도봉구", "level": "유치원", "name": "신창초등학교병설유치원", "address": "서울 도봉구 덕릉로60길 93", "phone": "02-994-7782", "classes": 1, "web": "http://shinchang.sen.es.kr"}, {"district": "노원구", "level": "유치원", "name": "태랑초등학교병설유치원", "address": "서울 노원구 화랑로51나길 31 서울태랑초등학교", "phone": "02-977-7385", "classes": 1, "web": "https://taerang.sen.es.kr/"}, {"district": "도봉구", "level": "유치원", "name": "숭미초등학교병설유치원", "address": "서울 도봉구 노해로 179 숭미초등학교", "phone": "02-6956-6812", "classes": 1, "web": "http://sungmi.sen.es.kr/index.do"}]</script>
+
 <script>
-const records = JSON.parse(document.getElementById('records').textContent);
+let records = []; let loaded = false;
 const form = document.getElementById('filters');
 const query = document.getElementById('query');
 const district = document.getElementById('district');
@@ -64,7 +64,7 @@ function card(row) {
   const article = node('article');
   article.append(node('p', [row.district,row.level].filter(Boolean).join(' · '), 'meta'), node('h2',row.name));
   const details = node('dl');
-  for (const [label,value] of [['주소',row.address],['대표전화',row.phone],['특수학급 수',row.classes === null ? '' : row.classes + '학급']]) {
+  for (const [label,value] of [['주소',row.address],['대표전화',row.phone],['특수학급 수',row.classes === null ? '정보 없음' : row.classes + '학급']]) {
     const entry = node('dd', value || '미확인');
     if (label === '대표전화' && row.phone) {
       const phone = node('a',row.phone);
@@ -74,7 +74,7 @@ function card(row) {
     details.append(node('dt',label), entry);
   }
   const actions = node('div', '', 'actions');
-  if (row.web) actions.append(link('홈페이지',row.web,row.name));
+  if (/^https?:\/\//i.test(row.web)) actions.append(link('홈페이지',row.web,row.name));
   else actions.append(node('span','홈페이지 미확인'));
   const mapTerm = [row.name,row.address].filter(Boolean).join(' ');
   actions.append(link('네이버지도','https://map.naver.com/p/search/' + encodeURIComponent(mapTerm),row.name));
@@ -82,6 +82,7 @@ function card(row) {
   return article;
 }
 function render() {
+  if (!loaded) return;
   const matches = filterRecords(records,query.value,district.value,level.value);
   count.textContent = '검색 결과 ' + matches.length + '곳';
   results.replaceChildren(...(matches.length ? matches.map(card) : [node('p','조건에 맞는 기관이 없습니다. 검색어 또는 필터를 변경해 보세요.','empty')]));
@@ -90,7 +91,40 @@ form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input',render);
 form.addEventListener('change',render);
 form.addEventListener('reset',() => requestAnimationFrame(render));
-render();
+
+const csvUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS2gL6DgP-NsghXN6T_XbixetGztwGiKpy8yrTPFfip1-mcYJ8g_BQifllK40HX9bjWKAMsDemYhLEC/pub?gid=849040714&single=true&output=csv";
+function parseCSV(s) {
+  const rows=[]; let row=[], field='', quoted=false;
+  s=s.replace(/^\uFEFF/,'');
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(c==='"'){if(quoted && s[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}
+    else if(!quoted && c===','){row.push(field);field='';}
+    else if(!quoted && (c==='\r'||c==='\n')){if(c==='\r'&&s[i+1]==='\n')i++;row.push(field);rows.push(row);row=[];field='';}
+    else field+=c;
+  }
+  if(field||row.length){row.push(field);rows.push(row);}
+  return rows;
+}
+async function load(){
+  loaded=false; count.textContent='최신 기관 정보를 불러오는 중입니다.'; results.replaceChildren();
+  try{
+    const response=await fetch(csvUrl,{cache:'no-store',credentials:'omit'});
+    if(!response.ok) throw Error('HTTP '+response.status);
+    const rows=parseCSV(await response.text());
+    const headers=rows.shift().map(x=>x.trim());
+    const required=['자치구','학교급','기관명','주소','대표전화','특수학급 설치 여부','특수학급 수','홈페이지'];
+    if(!required.every(h=>headers.includes(h)))throw Error('열 제목 확인 필요');
+    const get=(r,h)=>(r[headers.indexOf(h)]||'').trim();
+    records=rows.filter(r=>get(r,'특수학급 설치 여부')==='설치'&&get(r,'기관명')).map(r=>({district:get(r,'자치구'),level:({'초':'초등학교','중':'중학교','고':'고등학교','초등':'초등학교','중등':'중학교','고등':'고등학교'}[get(r,'학교급')]||get(r,'학교급')),name:get(r,'기관명'),address:get(r,'주소'),phone:get(r,'대표전화'),classes:/^\d+$/.test(get(r,'특수학급 수'))?Number(get(r,'특수학급 수')):null,web:get(r,'홈페이지')}));
+    const dates=[...new Set(rows.filter(r=>get(r,'특수학급 설치 여부')==='설치').map(r=>get(r,'자료 기준일')).filter(Boolean))];
+    document.getElementById('sourceDate').textContent=dates.length?'자료 기준일 · '+dates.join(', '):'자료 기준일 미기재';
+    loaded=true;render();
+  }catch(e){count.textContent='기관 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';results.replaceChildren(node('p','최신 정보 불러오기 버튼을 눌러 주세요.','empty'));}
+}
+document.getElementById('reload').addEventListener('click',load);
+load();
+
 </script>
 </body>
 </html>
