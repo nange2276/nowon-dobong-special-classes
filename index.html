@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>노원·도봉 특수학급 찾기</title>
+<style>
+:root{font-family:system-ui,"맑은 고딕",sans-serif;color:#192c29;background:#f6f8f5;line-height:1.55;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}.wrap{width:min(100% - 2rem,70rem);margin-inline:auto}
+header{background:#17473f;color:white;padding:2.6rem 0 2.2rem}h1{font-size:clamp(1.8rem,5vw,3.2rem);line-height:1.15;margin:0 0 .8rem}p{margin:.3rem 0}
+header p{color:#e2eee8}main{padding:1.5rem 0 3rem}.filters{display:grid;grid-template-columns:1.7fr 1fr 1fr auto;gap:.8rem;align-items:end;background:white;border:1px solid #d6e1da;padding:1rem;border-radius:1rem}
+label{display:grid;gap:.3rem;font-weight:650}input,select,button,a.action{font:inherit;border:1px solid #82978e;border-radius:.55rem;padding:.65rem .75rem;background:white;color:#19473e;min-height:44px}
+input,select{width:100%;min-width:0}button,a.action{font-weight:640;cursor:pointer}button:hover,a.action:hover{background:#eff6f0}:focus-visible{outline:3px solid #936311;outline-offset:3px}
+.summary{margin:1.35rem 0 .65rem;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.9rem}
+article{display:flex;flex-direction:column;gap:.65rem;border:1px solid #d6e1da;border-radius:.85rem;background:white;padding:1rem;overflow-wrap:anywhere}h2{font-size:1.22rem;margin:0;line-height:1.35}.meta{font-size:.9rem;color:#305c51;font-weight:650}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .75rem;margin:0;font-size:.94rem}dt{color:#435d56}dd{margin:0}a{color:#195d4b}
+.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:.4rem}.action{text-decoration:none;display:inline-flex;align-items:center}.empty{padding:1rem;background:white;border-radius:.75rem}.details{margin-top:1.5rem;color:#435d56;font-size:.92rem}
+@media(max-width:680px){header{padding:1.7rem 0}.filters{grid-template-columns:1fr 1fr}.search{grid-column:1/-1}.filters button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>노원·도봉 특수학급 찾기</h1><p>특수학급 설치 현황이며 배치 가능 여부는 관할 특수교육지원센터에 문의해 주세요.</p></div></header>
+<main class="wrap">
+<form class="filters" id="filters" aria-label="기관 검색">
+<label class="search" for="query">기관명 검색<input id="query" type="search" placeholder="예: 수락, 방학"></label>
+<label for="district">자치구<select id="district"><option value="">전체</option><option>노원구</option><option>도봉구</option></select></label>
+<label for="level">학교급<select id="level"><option value="">전체</option><option>유치원</option><option>초등학교</option><option>중학교</option><option>고등학교</option></select></label>
+<button type="reset">필터 초기화</button>
+</form>
+<p class="summary" id="count" role="status"></p>
+<div id="results" class="grid" aria-label="검색 결과"></div>
+<footer class="details"><p>자료 출처 · 제출된 특수학급 현황 엑셀의 ‘기관 현황’ 시트</p><p>자료 기준일 · <time datetime="2026-11-18">2026년 11월 18일</time></p></footer>
+</main>
+<script id="records" type="application/json">[{"district": "도봉구", "level": "유치원", "name": "서울마들유치원", "address": "서울 도봉구 마들로 567 서울마들유치원", "phone": "02-992-1701", "classes": 1, "web": "https://www.mdkd.kg.kr:499/home/"}, {"district": "노원구", "level": "유치원", "name": "서울연지유치원", "address": "서울 노원구 월계로55길 16 사슴2단지아파트", "phone": "02-979-8293", "classes": 1, "web": "http://yeonji.ebikids.co.kr"}, {"district": "노원구", "level": "유치원", "name": "서울수락산유치원", "address": "서울 노원구 동일로245길 162", "phone": "02-6435-3355", "classes": 1, "web": "https://www.xn--pi2bm8ohjs7ae0nhe5w657b.kr/home/"}, {"district": "도봉구", "level": "유치원", "name": "서울방학유치원", "address": "서울 도봉구 도당로6길 14-11", "phone": "02-3494-1100", "classes": 1, "web": "http://www.서울방학.kr"}, {"district": "노원구", "level": "유치원", "name": "수락초등학교병설유치원", "address": "서울 노원구 동일로 1745 서울수락초등학교", "phone": "02-951-4146", "classes": 1, "web": "https://surak.sen.es.kr/"}, {"district": "노원구", "level": "유치원", "name": "신상계초등학교병설유치원", "address": "서울 노원구 상계로 267", "phone": "02-3392-0570", "classes": 1, "web": "http://sinsanggye.sen.es.kr"}, {"district": "도봉구", "level": "유치원", "name": "신창초등학교병설유치원", "address": "서울 도봉구 덕릉로60길 93", "phone": "02-994-7782", "classes": 1, "web": "http://shinchang.sen.es.kr"}, {"district": "노원구", "level": "유치원", "name": "태랑초등학교병설유치원", "address": "서울 노원구 화랑로51나길 31 서울태랑초등학교", "phone": "02-977-7385", "classes": 1, "web": "https://taerang.sen.es.kr/"}, {"district": "도봉구", "level": "유치원", "name": "숭미초등학교병설유치원", "address": "서울 도봉구 노해로 179 숭미초등학교", "phone": "02-6956-6812", "classes": 1, "web": "http://sungmi.sen.es.kr/index.do"}]</script>
+<script>
+const records = JSON.parse(document.getElementById('records').textContent);
+const form = document.getElementById('filters');
+const query = document.getElementById('query');
+const district = document.getElementById('district');
+const level = document.getElementById('level');
+const count = document.getElementById('count');
+const results = document.getElementById('results');
+const normalize = value => value.toLowerCase().replace(/\s+/g,'');
+function filterRecords(rows, term, area, category) {
+  return rows.filter(row => (!area || row.district === area)
+    && (!category || row.level === category)
+    && normalize(row.name).includes(normalize(term)));
+}
+function node(tag, content, className) {
+  const element = document.createElement(tag);
+  if (content) element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+function link(label, url, name) {
+  const anchor = node('a', label, 'action');
+  anchor.href = url;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.setAttribute('aria-label', name + ' ' + label + ' (새 창)');
+  return anchor;
+}
+function card(row) {
+  const article = node('article');
+  article.append(node('p', [row.district,row.level].filter(Boolean).join(' · '), 'meta'), node('h2',row.name));
+  const details = node('dl');
+  for (const [label,value] of [['주소',row.address],['대표전화',row.phone],['특수학급 수',row.classes === null ? '' : row.classes + '학급']]) {
+    const entry = node('dd', value || '미확인');
+    if (label === '대표전화' && row.phone) {
+      const phone = node('a',row.phone);
+      phone.href = 'tel:' + row.phone.replace(/[^0-9+]/g,'');
+      entry.replaceChildren(phone);
+    }
+    details.append(node('dt',label), entry);
+  }
+  const actions = node('div', '', 'actions');
+  if (row.web) actions.append(link('홈페이지',row.web,row.name));
+  else actions.append(node('span','홈페이지 미확인'));
+  const mapTerm = [row.name,row.address].filter(Boolean).join(' ');
+  actions.append(link('네이버지도','https://map.naver.com/p/search/' + encodeURIComponent(mapTerm),row.name));
+  article.append(details,actions);
+  return article;
+}
+function render() {
+  const matches = filterRecords(records,query.value,district.value,level.value);
+  count.textContent = '검색 결과 ' + matches.length + '곳';
+  results.replaceChildren(...(matches.length ? matches.map(card) : [node('p','조건에 맞는 기관이 없습니다. 검색어 또는 필터를 변경해 보세요.','empty')]));
+}
+form.addEventListener('submit', event => event.preventDefault());
+form.addEventListener('input',render);
+form.addEventListener('change',render);
+form.addEventListener('reset',() => requestAnimationFrame(render));
+render();
+</script>
+</body>
+</html>
